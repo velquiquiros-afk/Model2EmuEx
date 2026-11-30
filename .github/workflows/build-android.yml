@@ -1,0 +1,40 @@
+name: Build Model2EmuEx Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configurar Java (JDK 17)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Configurar Android SDK y NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar NDK y CMake
+        run: sdkmanager --install "ndk;25.2.9519653" "cmake;3.22.1"
+
+      - name: Dar permisos de ejecución a Gradle
+        run: chmod +x ./gradlew
+
+      - name: Compilar APK (Debug)
+        run: ./gradlew assembleDebug
+
+      - name: Subir APK compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: Model2EmuEx-APK
+          path: "**/build/outputs/apk/**/*.apk"
